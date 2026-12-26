@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <script>
+        (() => {
+            let stored = null;
+            try {
+                stored = localStorage.getItem('color-scheme');
+            } catch (_) {
+            }
+            const meta = document.querySelector('meta[name="color-scheme"]');
+            if (stored === 'light' || stored === 'dark') {
+                meta.content = stored;
+            } else {
+                meta.content = 'light dark';
+            }
+            const isDark = stored === 'dark' || (stored !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+            document.documentElement.classList.toggle('dark', isDark);
+        })();
+    </script>
+
+    <!-- Site Info -->
+    {% if title %}
+    <title>FastAPI Blog - {{ title }}</title>
+    {% else %}
+    <title>FastAPI Blog</title>
+    {% endif %}
+    <meta name="description" content="FastAPI Tutorial">
+    <meta name="author" content="Corey Schafer">
+
+    <!-- Open Graph Tags: The title of the page for social media sharing. It can match the title tag or be more descriptive. -->
+    <meta property="og:title" content="FastAPI Blog">
+
+    <!-- Open Graph Tags: Typically set to "website" for static sites or "article" for content-heavy pages. -->
+    <meta property="og:type" content="website">
+
+    <!-- Open Graph Tags: The URL of the page, used to ensure link previews resolve to the correct page. -->
+    <meta property="og:url" content="">
+
+    <!-- Open Graph Tags: URL of an image that represents the page. Useful for link previews. -->
+    <meta property="og:image" content="">
+
+    <!-- Open Graph Tags: Provides an alternative text for the image to improve accessibility. -->
+    <meta property="og:image:alt" content="">
+
+    <!-- Preconnect for Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <!-- Custom Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&family=Nunito:ital,wght@0,200..1000;1,200..1000&display=swap"
+          rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+        @custom-variant dark (&:where(.dark, .dark *));
+
+        @theme {
+            --color-steel: #527c9f;
+            --color-steel-dark: #446887;
+            --font-sans: "Nunito", ui-sans-serif, system-ui, sans-serif;
+            --font-heading: "Montserrat", ui-sans-serif, system-ui, sans-serif;
+        }
+
+        :root {
+            color-scheme: light dark;
+        }
+
+        :root:has(> head > meta[name="color-scheme"][content="dark"]) {
+            color-scheme: dark;
+        }
+
+        :root:has(> head > meta[name="color-scheme"][content="light"]) {
+            color-scheme: light;
+        }
+    </style>
+
+    <!-- Stylesheet -->
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', path='css/main.css') }}">
+
+    <!-- Set a theme color that matches your website's primary color -->
+    <meta name="theme-color" content="#527c9f">
+
+    <!-- Favicon for all browsers -->
+    <link rel="icon" href="{{ url_for('static', path='icons/favicon.ico') }}" sizes="any">
+    <link rel="icon" href="{{ url_for('static', path='icons/icon.svg') }}" type="image/svg+xml">
+
+    <!-- Apple touch icon for iOS devices -->
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', path='icons/icon.png') }}">
+    <!-- Web app manifest for Progressive Web Apps -->
+    <link rel="manifest" href="{{ url_for('static', path='site.webmanifest') }}">
+
+    <!-- Content Security Policy: Uncomment to enhance security by restricting where content can be loaded from (useful for preventing certain attacks like XSS). Update if adding external sources (e.g., Google Fonts, Tailwind CDN, analytics, etc). -->
+    <!-- <meta http-equiv="Content-Security-Policy" content=" default-src 'self'; script-src 'self' code.jquery.com; style-src 'self' fonts.googleapis.com; font-src fonts.gstatic.com; img-src 'self' images.examplecdn.com; "> -->
+</head>
+<body class="flex min-h-screen flex-col bg-zinc-50 font-sans text-zinc-900 dark:bg-zinc-900 dark:text-zinc-100">
+<header>
+    <nav aria-label="Primary" class="fixed inset-x-0 top-0 z-50 bg-steel text-white shadow-sm">
+        <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between px-4 py-3 sm:px-6 md:flex-nowrap">
+            <a class="mr-4 shrink-0 whitespace-nowrap font-heading text-xl font-medium text-white no-underline hover:text-white/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+               href="{{ url_for('home') }}">FastAPI Blog</a>
+            <button id="navbarToggleBtn"
+                    class="inline-flex items-center justify-center rounded-md border border-white/25 p-2 text-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:hidden"
+                    type="button"
+                    aria-controls="navbarToggle"
+                    aria-expanded="false"
+                    aria-label="Toggle navigation">
+                <svg class="size-5" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2" stroke-linecap="round">
+                    <path d="M4 6h16M4 12h16M4 18h16"/>
+                </svg>
+            </button>
+            <div class="mt-3 hidden w-full flex-col gap-3 md:mt-0 md:flex md:w-auto md:flex-1 md:flex-row md:items-center md:justify-between md:gap-0"
+                 id="navbarToggle">
+                <div class="flex flex-col md:flex-row md:items-center md:gap-1">
+                    <a class="block rounded-md px-3 py-2 text-sm font-semibold text-white underline decoration-2 underline-offset-4 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                       aria-current="page"
+                       href="{{ url_for('home') }}">Home</a>
+                </div>
+                <!-- Navbar Right Side -->
+                <div class="flex flex-col gap-2 md:flex-row md:items-center md:gap-2">
+                    <a class="inline-flex items-center justify-center rounded-md border border-white/80 px-3.5 py-1.5 text-sm font-medium text-white transition hover:bg-white hover:text-zinc-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                       href="#">Login</a>
+                    <a class="inline-flex items-center justify-center rounded-md bg-white px-3.5 py-1.5 text-sm font-medium text-zinc-900 transition hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:mr-1"
+                       href="#">Register</a>
+                    <div class="relative">
+                        <button class="inline-flex w-full items-center justify-between gap-1.5 rounded-md px-3 py-2 text-sm font-medium text-white/95 transition hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:w-auto"
+                                type="button"
+                                id="theme-toggle"
+                                aria-haspopup="menu"
+                                aria-expanded="false"
+                                aria-controls="theme-menu">
+                            <span id="theme-toggle-text">🌗 Auto</span>
+                            <svg class="size-4" aria-hidden="true" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd"
+                                      d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
+                                      clip-rule="evenodd"/>
+                            </svg>
+                        </button>
+                        <ul id="theme-menu"
+                            role="menu"
+                            aria-labelledby="theme-toggle"
+                            class="absolute right-0 z-50 mt-2 hidden w-40 rounded-md border border-zinc-200 bg-white py-1 text-zinc-900 shadow-lg dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100">
+                            <li role="none">
+                                <button class="flex w-full items-center justify-between px-3 py-1.5 text-left text-sm hover:bg-zinc-100 focus-visible:bg-zinc-100 focus-visible:outline-none dark:hover:bg-zinc-700 dark:focus-visible:bg-zinc-700"
+                                        role="menuitemradio"
+                                        aria-checked="false"
+                                        type="button"
+                                        data-theme-value="light">
+                                    <span>🌝 Light</span>
+                                    <span class="theme-check hidden text-xs" aria-hidden="true">✓</span>
+                                </button>
+                            </li>
+                            <li role="none">
+                                <button class="flex w-full items-center justify-between px-3 py-1.5 text-left text-sm hover:bg-zinc-100 focus-visible:bg-zinc-100 focus-visible:outline-none dark:hover:bg-zinc-700 dark:focus-visible:bg-zinc-700"
+                                        role="menuitemradio"
+                                        aria-checked="false"
+                                        type="button"
+                                        data-theme-value="dark">
+                                    <span>🌚 Dark</span>
+                                    <span class="theme-check hidden text-xs" aria-hidden="true">✓</span>
+                                </button>
+                            </li>
+                            <li role="none">
+                                <button class="flex w-full items-center justify-between px-3 py-1.5 text-left text-sm hover:bg-zinc-100 focus-visible:bg-zinc-100 focus-visible:outline-none dark:hover:bg-zinc-700 dark:focus-visible:bg-zinc-700"
+                                        role="menuitemradio"
+                                        aria-checked="false"
+                                        type="button"
+                                        data-theme-value="auto">
+                                    <span>🌗 Auto</span>
+                                    <span class="theme-check hidden text-xs" aria-hidden="true">✓</span>
+                                </button>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+</header>
+
+<main class="mx-auto w-full max-w-6xl flex-1 px-4 pt-20 pb-6 sm:px-6">
+    <div class="grid grid-cols-1 gap-6 md:grid-cols-12">
+        <div class="md:col-span-8">
+            {% block content %}
+            {% endblock content %}
+        </div>
+        <aside class="md:col-span-4">
+            <div class="mb-4 rounded-md border border-zinc-200 bg-white px-6 py-4 shadow-xs dark:border-zinc-700 dark:bg-zinc-800">
+                <h3 class="mb-1 font-heading text-xl font-semibold text-zinc-900 dark:text-zinc-100">Our Sidebar</h3>
+                <p class="mb-3 text-sm text-zinc-600 dark:text-zinc-400">You can put any information here you'd
+                    like.</p>
+                <ul class="divide-y divide-zinc-200 overflow-hidden rounded-md border border-zinc-200 dark:divide-zinc-700 dark:border-zinc-700">
+                    <li class="bg-white px-4 py-2.5 text-sm text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200">Latest
+                        Posts
+                    </li>
+                    <li class="bg-white px-4 py-2.5 text-sm text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200">
+                        Announcements
+                    </li>
+                    <li class="bg-white px-4 py-2.5 text-sm text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200">
+                        Calendars
+                    </li>
+                    <li class="bg-white px-4 py-2.5 text-sm text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200">etc</li>
+                </ul>
+            </div>
+        </aside>
+    </div>
+</main>
+
+<footer class="mt-auto border-t border-zinc-200 bg-white py-4 dark:border-zinc-800 dark:bg-zinc-950">
+    <div class="mx-auto max-w-6xl px-4 text-center sm:px-6">
+        <p class="mb-0 text-sm text-zinc-600 dark:text-zinc-400">
+            © <span id="year"></span> Corey Schafer
+        </p>
+    </div>
+</footer>
+
+<!-- Set the current year in the footer -->
+<script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+
+<!-- Navbar Collapse, Theme Dropdown & Dark Mode Toggle -->
+<script>
+    // Mobile navbar toggle
+    const navbarToggleBtn = document.getElementById('navbarToggleBtn');
+    const navbarToggle = document.getElementById('navbarToggle');
+
+    navbarToggleBtn.addEventListener('click', () => {
+        const isOpen = navbarToggle.classList.toggle('flex');
+        navbarToggle.classList.toggle('hidden', !isOpen);
+        navbarToggleBtn.setAttribute('aria-expanded', String(isOpen));
+    });
+
+    // Theme dropdown menu
+    const themeToggleBtn = document.getElementById('theme-toggle');
+    const themeToggleText = document.getElementById('theme-toggle-text');
+    const themeMenu = document.getElementById('theme-menu');
+    const themeOptions = [...themeMenu.querySelectorAll('[data-theme-value]')];
+    const colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
+    const systemDarkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+    const setMenuOpen = (open, focusFirst = false) => {
+        themeMenu.classList.toggle('hidden', !open);
+        themeToggleBtn.setAttribute('aria-expanded', String(open));
+        if (open && focusFirst) {
+            themeOptions[0].focus();
+        }
+    };
+
+    themeToggleBtn.addEventListener('click', () => {
+        const isHidden = themeMenu.classList.contains('hidden');
+        setMenuOpen(isHidden);
+    });
+
+    themeToggleBtn.addEventListener('keydown', (event) => {
+        if (event.key === 'ArrowDown') {
+            event.preventDefault();
+            setMenuOpen(true, true);
+        }
+    });
+
+    themeMenu.addEventListener('keydown', (event) => {
+        const currentIndex = themeOptions.indexOf(document.activeElement);
+        if (event.key === 'Escape') {
+            event.preventDefault();
+            setMenuOpen(false);
+            themeToggleBtn.focus();
+        } else if (event.key === 'ArrowDown') {
+            event.preventDefault();
+            themeOptions[(currentIndex + 1) % themeOptions.length].focus();
+        } else if (event.key === 'ArrowUp') {
+            event.preventDefault();
+            themeOptions[(currentIndex - 1 + themeOptions.length) % themeOptions.length].focus();
+        } else if (event.key === 'Home') {
+            event.preventDefault();
+            themeOptions[0].focus();
+        } else if (event.key === 'End') {
+            event.preventDefault();
+            themeOptions[themeOptions.length - 1].focus();
+        } else if (event.key === 'Tab') {
+            setMenuOpen(false);
+        }
+    });
+
+    document.addEventListener('click', (event) => {
+        if (!themeMenu.classList.contains('hidden') &&
+            !themeMenu.contains(event.target) &&
+            !themeToggleBtn.contains(event.target)) {
+            setMenuOpen(false);
+        }
+    });
+
+    // Dark mode state
+    const themeText = {light: '🌝 Light', dark: '🌚 Dark', auto: '🌗 Auto'};
+
+    const applyTheme = (theme) => {
+        const mode = (theme === 'light' || theme === 'dark') ? theme : 'auto';
+        colorSchemeMeta.content = mode === 'auto' ? 'light dark' : mode;
+        const isDark = mode === 'dark' || (mode === 'auto' && systemDarkQuery.matches);
+        document.documentElement.classList.toggle('dark', isDark);
+
+        themeToggleText.textContent = themeText[mode];
+        themeOptions.forEach((button) => {
+            const selected = button.getAttribute('data-theme-value') === mode;
+            button.setAttribute('aria-checked', String(selected));
+            button.classList.toggle('font-semibold', selected);
+            button.querySelector('.theme-check').classList.toggle('hidden', !selected);
+        });
+    };
+
+    const setTheme = (theme) => {
+        const mode = (theme === 'light' || theme === 'dark') ? theme : 'auto';
+        try {
+            if (mode === 'auto') {
+                localStorage.removeItem('color-scheme');
+            } else {
+                localStorage.setItem('color-scheme', mode);
+            }
+        } catch (_) {
+        }
+        applyTheme(mode);
+    };
+
+    const getStoredTheme = () => {
+        try {
+            return localStorage.getItem('color-scheme') || 'auto';
+        } catch (_) {
+            return 'auto';
+        }
+    };
+
+    themeOptions.forEach((button) => {
+        button.addEventListener('click', () => {
+            setTheme(button.getAttribute('data-theme-value'));
+            setMenuOpen(false);
+            themeToggleBtn.focus();
+        });
+    });
+
+    systemDarkQuery.addEventListener('change', () => {
+        if (getStoredTheme() === 'auto') {
+            applyTheme('auto');
+        }
+    });
+
+    window.addEventListener('storage', (event) => {
+        if (event.key === 'color-scheme') {
+            applyTheme(event.newValue || 'auto');
+        }
+    });
+
+    // Initialize
+    applyTheme(getStoredTheme());
+</script>
+</body>
+</html>
